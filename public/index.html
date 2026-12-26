@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Danda by Artcore</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%B5%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f5f1;--cd:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#e3e1da;--ac:#c2410c;--ok:#15803d;--okb:#dcfce7;--wa:#b45309;--wab:#fef3c7;--er:#b91c1c;--erb:#fee2e2;--in:#1d4ed8;--inb:#dbeafe;--gb:#eceae4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--cd:#222221;--tx:#f0efe9;--mu:#a09f97;--bd:#383835;--ac:#fb923c;--ok:#4ade80;--okb:#14351f;--wa:#fbbf24;--wab:#3a2c0a;--er:#f87171;--erb:#3d1616;--in:#93c5fd;--inb:#172a4d;--gb:#2d2d2a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--cd:#222221;--tx:#f0efe9;--mu:#a09f97;--bd:#383835;--ac:#fb923c;--ok:#4ade80;--okb:#14351f;--wa:#fbbf24;--wab:#3a2c0a;--er:#f87171;--erb:#3d1616;--in:#93c5fd;--inb:#172a4d;--gb:#2d2d2a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:980px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.5px}.logo small{font-weight:500;font-size:12px;color:var(--mu);margin-left:6px}
+.logo b{color:var(--ac)}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:16px}
+.narrow{max-width:400px;margin:40px auto}
+.mu{color:var(--mu);font-size:13px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer}
+button.g{background:var(--gb);color:var(--tx)}button.s{padding:6px 10px;font-size:13px}
+button.r{background:var(--er);color:#fff}button.k{background:var(--ok);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--gb);color:var(--tx)}.tabs button.on{background:var(--ac);color:#fff}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mu);font-weight:600;font-size:12px;text-transform:uppercase}
+.b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.b.present{background:var(--okb);color:var(--ok)}.b.late{background:var(--wab);color:var(--wa)}
+.b.leave{background:var(--inb);color:var(--in)}.b.absent{background:var(--erb);color:var(--er)}
+.b.off,.b.pending{background:var(--gb);color:var(--mu)}
+.big{text-align:center;padding:24px 16px}
+.clk{font-size:44px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.big button{font-size:18px;padding:16px 36px;margin-top:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.st{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px 14px}
+.st b{display:block;font-size:26px}
+.err{color:var(--er);font-size:13px;min-height:18px}
+.ok{color:var(--ok);font-size:13px}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.warn{border-color:var(--er);background:var(--erb)}.amb{border-color:var(--wa);background:var(--wab)}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script></head><body>
+<div class="w" id="app"><p class="mu">Loading…</p></div>
+<script>
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>S.now?S.now.date:ymd(new Date());
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const t12=t=>{let[h,m]=t.split(':').map(Number);const x=h>=12?'PM':'AM';h=h%12||12;return h+':'+pad(m)+' '+x};
+const H=s=>s==null?'':String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'p:'+s}}
+let S={cfg:null,emps:{},att:{},leaves:[],off:{},now:null,setup:false},me=null,tab='today',lt='emp',ready=false,pend=false,msg='',rep=ymd(new Date()).slice(0,7),sure='',tok='',fetched=0,tm='';
+try{tok=localStorage.getItem('danda_t')||''}catch(e){}
+const saveTok=t=>{tok=t;try{t?localStorage.setItem('danda_t',t):localStorage.removeItem('danda_t')}catch(e){}};
+const C=()=>Object.assign({start:'21:00',lateFrom:'21:31',free:1,roll:'15:00',warn:3},S.cfg||{});
+const addM=(t,n)=>{const x=(mins(t)+n+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)};
+const sm=t=>{const x=mins(t);return x<mins(C().roll)?x+1440:x};
+const effT=e=>{const c=C(),m=S.emps[e]||{};return{start:m.start||c.start,lateFrom:m.lateFrom||(m.start?addM(m.start,mins(c.lateFrom)-mins(c.start)):c.lateFrom),custom:!!(m.start||m.lateFrom),note:m.note||''}};
+const CL=['var(--ok)','var(--wa)','var(--in)','var(--er)'],LB=['On time','Late','Leave','Absent'];
+const JN=e=>(S.emps[e]||{}).joined||'0';
+function streak(e){let n=0;const d=L(today());for(let i=0;i<60;i++){const k=ymd(d);if(k<JN(e))break;const s=dayStatus(e,k).k;if(s=='late')n++;else if(s=='present'||s=='absent')break;d.setDate(d.getDate()-1)}return n}
+function maxStreak(e,m){let n=0,x=0;const last=ymd(new Date(+m.slice(0,4),+m.slice(5,7),0));range(m+'-01',last<today()?last:today()).forEach(d=>{if(d<JN(e))return;const k=dayStatus(e,d).k;if(k=='late'){n++;x=Math.max(x,n)}else if(k=='present'||k=='absent')n=0});return x}
+function donut(v,c,l){const t=v.reduce((a,b)=>a+b,0);if(!t)return'<p class="mu">No data yet.</p>';let a=-Math.PI/2,p='';const R=60,r=38,P=(x,y)=>(70+x*Math.cos(y)).toFixed(1)+' '+(70+x*Math.sin(y)).toFixed(1);v.forEach((n,i)=>{if(!n)return;const b=a+n/t*2*Math.PI;if(n==t)p+='<circle cx="70" cy="70" r="49" fill="none" stroke-width="22" style="stroke:'+c[i]+'"/>';else p+='<path d="M'+P(R,a)+' A'+R+' '+R+' 0 '+(n/t>.5?1:0)+' 1 '+P(R,b)+' L'+P(r,b)+' A'+r+' '+r+' 0 '+(n/t>.5?1:0)+' 0 '+P(r,a)+'Z" style="fill:'+c[i]+'"/>';a=b});return'<div class="flex"><svg viewBox="0 0 140 140" width="130" height="130">'+p+'</svg><div>'+l.map((x,i)=>'<div class="mu"><span class="dot" style="background:'+c[i]+'"></span>'+x+': <b>'+v[i]+'</b></div>').join('')+'</div></div>'}
+function stack(rows,c){const W=620,h=120,mx=Math.max(1,...rows.map(r=>r.p.reduce((a,b)=>a+b,0))),bw=W/Math.max(rows.length,1);let o='';rows.forEach((r,i)=>{let y=h;r.p.forEach((v,j)=>{if(!v)return;const t=v/mx*(h-4);y-=t;o+='<rect x="'+(i*bw+1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(bw-2,1)+'" height="'+t.toFixed(1)+'" style="fill:'+c[j]+'"/>'});o+='<text x="'+(i*bw+bw/2)+'" y="'+(h+12)+'" font-size="8" text-anchor="middle" style="fill:var(--mu)">'+r.l+'</text>'});return'<div class="sc"><svg viewBox="0 0 '+W+' '+(h+16)+'" style="min-width:440px;width:100%">'+o+'</svg></div>'}
+function warnB(e){const n=streak(e),w=C().warn;if(n>=w)return'<div class="card warn"><b>Warning:</b> you have been late '+n+' working days in a row. Please arrive on time. HR can see this.</div>';if(n&&n==w-1)return'<div class="card amb"><b>Heads up:</b> you have been late '+n+' day'+(n>1?'s':'')+' in a row. One more late arrival triggers an HR warning.</div>';return''}
+function myCharts(){const m=today().slice(0,7),s=stats(me,m),ef=effT(me),rows=range(m+'-01',today()).filter(d=>d>=JN(me)).map(d=>{const x=dayStatus(me,d),o=x.time?Math.max(1,sm(x.time.slice(0,5))-sm(ef.start)):0;return{l:+d.slice(8),p:[x.k=='present'?o:0,x.k=='late'?o:0]}});return'<div class="card"><h3>My month at a glance</h3>'+donut([s.present,s.late,s.leave,s.absent],CL,LB)+'<h3 style="margin-top:14px">Minutes after shift start, by day</h3>'+stack(rows,[CL[0],CL[1]])+'</div>'}
+function pinCard(){return'<div class="card"><h3>Change my PIN</h3><div class="row"><div><label>Current PIN</label><input id="op" type="password"></div><div><label>New PIN (4+)</label><input id="np2" type="password"></div></div><button onclick="chPin()">Update PIN</button></div>'}
+async function chPin(){const j=await go('changePin',{old:$('#op').value,pin:$('#np2').value});if(!j.error)alert('PIN changed.')}
+function fixCard(){const ids=Object.keys(S.emps);if(!ids.length)return'';return'<div class="card"><h3>Fix an attendance record</h3><p class="mu">Forgot to mark, or a technical problem? Set the arrival time yourself (the status follows that employee\u2019s timing), or remove a record.</p><div class="row"><div><label>Employee</label><select id="fe">'+ids.map(e=>'<option value="'+H(e)+'">'+H(S.emps[e].name)+'</option>').join('')+'</select></div><div><label>Shift date</label><input type="date" id="fd" value="'+today()+'"></div><div><label>Arrival time</label><input type="time" id="ft" value="'+C().start+'"></div></div><div class="err">'+H(msg)+'</div><div class="flex"><button onclick="fixAtt(1)">Save arrival</button><button class="g" onclick="fixAtt(0)">Remove record</button></div></div>'}
+function fixAtt(v){return go(v?'setAtt':'delAtt',{emp:$('#fe').value,date:$('#fd').value,time:$('#ft').value})}
+async function saveTm(e,r){await go('setTiming',{id:e,start:r?'':$('#ts').value,lateFrom:r?'':$('#tl').value,note:r?'':$('#tn').value.trim()});if(!msg)tm='';render(true)}
+function pdf(){
+ const J=window.jspdf;if(!J||!J.jsPDF||!J.jsPDF.API.autoTable)return setMsg('PDF tools could not load. Check your internet and try again.');
+ const m=rep,ids=Object.keys(S.emps),first=m+'-01',last=ymd(new Date(+m.slice(0,4),+m.slice(5,7),0)),to=last<today()?last:today(),days=range(first,last),mo=L(first).toLocaleDateString('en-GB',{month:'long',year:'numeric'}),pd=d=>L(d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),doc=new J.jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
+ doc.setFontSize(18);doc.text('Danda by Artcore - Attendance Report',40,44);doc.setFontSize(10);doc.text(mo+'  |  Company shift '+t12(C().start)+', late from '+t12(C().lateFrom)+'  |  Generated '+new Date().toLocaleString('en-GB'),40,62);
+ doc.autoTable({startY:76,head:[['Employee','Shift start','On time','Late','Paid leave','Unpaid leave','Absent','Longest late streak']],body:ids.map(e=>{const s=stats(e,m);return[S.emps[e].name,t12(effT(e).start),s.present,s.late,s.paid,s.extra,s.absent,maxStreak(e,m)]}),styles:{fontSize:9},headStyles:{fillColor:[194,65,12]}});
+ const code={present:'P',late:'L',off:'O',absent:'A',pending:''},col={P:[187,247,208],L:[253,230,138],V:[191,219,254],U:[191,219,254],A:[254,202,202],O:[229,229,229]};
+ doc.addPage();doc.setFontSize(13);doc.text('Day-by-day grid:  P on time, L late, V paid leave, U unpaid leave, A absent, O day off',40,40);
+ doc.autoTable({startY:52,head:[['Employee',...days.map(d=>+d.slice(8))]],body:ids.map(e=>[S.emps[e].name,...days.map(d=>{if(d<JN(e)||d>to)return'';const x=dayStatus(e,d);return x.k=='leave'?(x.paid?'V':'U'):code[x.k]})]),styles:{fontSize:6.5,cellPadding:2,halign:'center'},columnStyles:{0:{halign:'left',cellWidth:80}},headStyles:{fillColor:[60,60,60]},didParseCell:h=>{if(h.section=='body'&&h.column.index>0&&col[h.cell.raw])h.cell.styles.fillColor=col[h.cell.raw]}});
+ const rows=[];days.filter(d=>d<=to).forEach(d=>{const off=S.off[d]||(L(d).getDay()==0&&{reason:'Sunday'});if(off){rows.push([pd(d),'All employees','Day off - '+(off.reason||'called off by HR'),'-','-']);return}ids.forEach(e=>{if(d<JN(e))return;const x=dayStatus(e,d);if(x.k=='pending')return;rows.push([pd(d),S.emps[e].name,x.k=='leave'?'On leave ('+(x.paid?'paid':'unpaid')+')':LBL[x.k],x.time?t12(x.time):'-',x.late?x.late+' min':'-'])})});
+ doc.addPage();doc.setFontSize(13);doc.text('Detailed daily log',40,40);
+ doc.autoTable({startY:52,head:[['Shift date','Employee','Status','Arrival','Late by']],body:rows,styles:{fontSize:8},headStyles:{fillColor:[194,65,12]},didParseCell:h=>{if(h.section=='body'&&h.column.index==2){const t=String(h.cell.raw);if(t=='Late')h.cell.styles.textColor=[180,83,9];if(t=='Absent')h.cell.styles.textColor=[185,28,28]}}});
+ doc.save('Danda-Attendance-'+m+'.pdf');
+}
+const clock=()=>{if(!S.now)return'';const[h,m,x]=S.now.time.split(':').map(Number);let t=Math.floor((h*3600+m*60+x+(Date.now()-fetched)/1000)%86400);const hh=Math.floor(t/3600),mm=Math.floor(t/60)%60,ss=t%60;return(hh%12||12)+':'+pad(mm)+':'+pad(ss)+' '+(hh>=12?'PM':'AM')};
+const L=s=>new Date(s+'T00:00');
+const range=(a,b)=>{const r=[];const d=L(a),e=L(b);while(d<=e){r.push(ymd(d));d.setDate(d.getDate()+1)}return r};
+const used=(e,m)=>S.leaves.filter(l=>l.emp==e&&l.status=='approved'&&l.date.startsWith(m)).length;
+function dayStatus(e,d){
+ const a=S.att[e+'_'+d];if(a)return{k:a.status,time:a.time,late:a.lateBy};
+ const l=S.leaves.find(l=>l.emp==e&&l.date==d&&l.status=='approved');if(l)return{k:'leave',paid:l.paid};
+ if(S.off[d])return{k:'off',why:S.off[d].reason||'Called off by HR'};
+ if(L(d).getDay()==0)return{k:'off',why:'Sunday'};
+ return{k:d<today()?'absent':'pending'};
+}
+function stats(e,m){
+ const em=S.emps[e],s={present:0,late:0,leave:0,paid:0,extra:0,absent:0},first=m+'-01',last=ymd(new Date(+m.slice(0,4),+m.slice(5,7),0));
+ const from=(em.joined||first)>first?em.joined:first,to=last<today()?last:today();
+ if(from>to)return s;
+ range(from,to).forEach(d=>{const x=dayStatus(e,d);
+  if(x.k=='present')s.present++;else if(x.k=='late')s.late++;
+  else if(x.k=='leave'){s.leave++;x.paid?s.paid++:s.extra++}
+  else if(x.k=='absent')s.absent++});
+ return s;
+}
+const LBL={present:'On time',late:'Late',leave:'On leave',off:'Day off',absent:'Absent',pending:'Not in yet'};
+const bd=k=>'<span class="b '+k+'">'+LBL[k]+'</span>';
+const fmtD=d=>L(d).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+
+async function api(a,d){
+ try{const r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({action:a,token:tok,month:rep},d||{}))});
+  return await r.json().catch(()=>({error:'Server error. Try again.'}))}catch(e){return{error:'No connection. Try again.'}}
+}
+async function refresh(f){
+ if(!tok){const j=await api('init');S.setup=!!j.setup;me=null;ready=true;return render(true)}
+ const j=await api('state');
+ if(j.error){if(j.auth){saveTok('');me=null;const i=await api('init');S.setup=!!i.setup}else msg=j.error;ready=true;return render(true)}
+ Object.assign(S,j);fetched=Date.now();me=j.role=='hr'?'HR':j.me;ready=true;render(f);
+}
+async function go(a,d){const j=await api(a,d);msg=j.error||'';if(j.auth){saveTok('');me=null}await refresh(true);return j}
+function init(){refresh();setInterval(()=>{if(tok&&document.visibilityState=='visible')refresh()},15000)}
+document.addEventListener('focusout',()=>{if(pend)setTimeout(()=>{pend=false;render()},150)});
+setInterval(()=>{const c=$('#clk');if(c)c.textContent=clock()},1000);
+
+function render(force){
+ const a=document.activeElement;
+ if(!force&&a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#app').contains(a)){pend=true;return}
+ if(!ready){return}
+ if(me&&me!='HR'&&!S.emps[me])me=null;
+ const app=$('#app');
+ const head='<header><div class="logo"><b>Danda</b><small>by Artcore</small></div>'+(me?'<div class="flex"><span class="mu">'+(me=='HR'?'HR Admin':H(S.emps[me].name))+'</span><button class="g s" onclick="out()">Sign out</button></div>':'')+'</header>';
+ const keep={};if(!force)app.querySelectorAll('[id]').forEach(x=>{if(x.id!='clk'&&'value' in x&&x.value!=='')keep[x.id]=x.value});
+ app.innerHTML=head+(!me?loginV():me=='HR'?hrV():empV());
+ for(const k in keep){const x=document.getElementById(k);if(x&&'value' in x)x.value=keep[k]}
+}
+function out(){me=null;msg='';tab='today';render(true)}
+function setMsg(m){msg=m;render(true)}
+
+function loginV(){
+ const setup=lt=='hr'&&S.setup;
+ return '<div class="card narrow"><div class="tabs"><button class="'+(lt=='emp'?'on':'')+'" onclick="lt=\'emp\';msg=\'\';render(true)">Employee</button><button class="'+(lt=='hr'?'on':'')+'" onclick="lt=\'hr\';msg=\'\';render(true)">HR</button></div>'+
+ (lt=='emp'?'<label>Employee ID</label><input id="u" autocomplete="username" autocapitalize="none"><label>PIN</label><input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key==\'Enter\')login()">':
+ (setup?'<p class="mu">First-time setup: choose an HR password.</p><label>New HR password</label><input id="p" type="password" onkeydown="if(event.key==\'Enter\')login()">':'<label>HR password</label><input id="p" type="password" onkeydown="if(event.key==\'Enter\')login()">'))+
+ '<div class="err">'+H(msg)+'</div><button onclick="login()" style="width:100%">'+(setup?'Create HR account':'Sign in')+'</button></div>';
+}
+async function login(){
+ const p=$('#p').value;msg='';let j;
+ if(lt=='emp')j=await api('login',{role:'emp',id:$('#u').value,pin:p});
+ else j=await api(S.setup?'setup':'login',{role:'hr',password:p});
+ if(j.error)return setMsg(j.error);
+ saveTok(j.token);S.setup=false;await refresh();
+}
+
+/* ---------- Employee ---------- */
+function empV(){
+ const c=C(),d=today(),st=dayStatus(me,d),m=d.slice(0,7),u=used(me,m);
+ let act;
+ if(st.k=='present'||st.k=='late')act='<p>'+bd(st.k)+' Marked at <b>'+t12(st.time)+'</b>'+(st.late?' ('+st.late+' min after start)':'')+'</p>';
+ else if(st.k=='leave')act='<p>'+bd('leave')+' You are on approved leave today.</p>';
+ else if(st.k=='off')act='<p>'+bd('off')+' '+H(st.why)+'. No attendance needed today.</p>';
+ else act='<button onclick="mark()">Mark my arrival</button>';
+ const mine=S.leaves.filter(l=>l.emp==me).sort((a,b)=>b.date<a.date?-1:1);
+ const days=range(m+'-01',d).filter(x=>x>=(S.emps[me].joined||'0')).reverse();
+ return warnB(me)+'<div class="card big"><div class="mu">'+L(d).toLocaleDateString([],{weekday:'long'})+' shift · '+L(d).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'})+'</div><div class="clk" id="clk">'+clock()+'</div>'+
+ '<div class="mu">Server time · Your shift starts '+t12(effT(me).start)+' · late from '+t12(effT(me).lateFrom)+(effT(me).note?' · '+H(effT(me).note):'')+'</div>'+act+'<div class="err">'+H(msg)+'</div></div>'+
+ '<div class="card"><h3>Request leave</h3><p class="mu">'+u+' of '+c.free+' accepted leave'+(c.free>1?'s':'')+' used this month. Extra leaves are marked unpaid.</p>'+
+ '<div class="row"><div><label>Date</label><input type="date" id="ld" min="'+d+'"></div><div><label>Reason</label><input id="lr" placeholder="Reason"></div></div><button onclick="reqLeave()">Send to HR</button>'+
+ (mine.length?'<div class="sc"><table><tr><th>Date</th><th>Reason</th><th>Status</th><th></th></tr>'+mine.map(l=>'<tr><td>'+fmtD(l.date)+'</td><td>'+H(l.reason)+'</td><td>'+(l.status=='approved'?'<span class="b leave">Approved'+(l.paid?'':' (unpaid)')+'</span>':l.status=='rejected'?'<span class="b absent">Rejected</span>':'<span class="b pending">Pending</span>')+'</td><td>'+(l.status=='pending'?'<button class="g s" onclick="delLeave(\''+l.id+'\',\''+l.date+'\')">Cancel</button>':'')+'</td></tr>').join('')+'</table></div>':'')+'</div>'+
+ '<div class="card"><h3>My attendance this month</h3><div class="sc"><table><tr><th>Date</th><th>Status</th><th>Arrival</th></tr>'+days.map(x=>{const s=dayStatus(me,x);return'<tr><td>'+fmtD(x)+'</td><td>'+bd(s.k)+'</td><td>'+(s.time?t12(s.time):'—')+'</td></tr>'}).join('')+'</table></div></div>'+myCharts()+pinCard();
+}
+function mark(){return go('mark')}
+function reqLeave(){return go('reqLeave',{date:$('#ld').value,reason:$('#lr').value.trim()})}
+function delLeave(id,date){return go('cancelLeave',{id,date})}
+
+/* ---------- HR ---------- */
+function hrV(){
+ const T=[['today','Today'],['leaves','Leaves'+(S.leaves.filter(l=>l.status=='pending').length?' ('+S.leaves.filter(l=>l.status=='pending').length+')':'')],['report','Monthly report'],['staff','Staff'],['set','Days off &amp; settings']];
+ return '<div class="tabs">'+T.map(t=>'<button class="'+(tab==t[0]?'on':'')+'" onclick="tab=\''+t[0]+'\';msg=\'\';render(true)">'+t[1]+'</button>').join('')+'</div>'+(tab=='today'?hrToday():tab=='leaves'?hrLeaves():tab=='report'?hrReport():tab=='staff'?hrStaff():hrSet());
+}
+function hrToday(){
+ const d=today(),ids=Object.keys(S.emps),rows=ids.map(e=>({e,n:S.emps[e].name,s:dayStatus(e,d)}));
+ const cnt=k=>rows.filter(r=>r.s.k==k).length;
+ rows.sort((a,b)=>(a.s.time?0:1)-(b.s.time?0:1)||(a.s.time||'').localeCompare(b.s.time||'')||a.n.localeCompare(b.n));
+ const off=S.off[d]||(L(d).getDay()==0&&{reason:'Sunday'});
+ return (off?'<div class="card">'+bd('off')+' Today is a day off ('+H(off.reason||'called off by HR')+').</div>':'')+
+ '<div class="row" style="margin-bottom:14px"><div class="st">On time<b>'+cnt('present')+'</b></div><div class="st">Late<b>'+cnt('late')+'</b></div><div class="st">On leave<b>'+cnt('leave')+'</b></div><div class="st">Not in yet<b>'+(cnt('pending')+cnt('absent'))+'</b></div></div>'+
+ '<div class="card"><h3>Live arrivals · '+fmtD(d)+' shift</h3>'+(ids.length?'<div class="sc"><table><tr><th>Employee</th><th>Status</th><th>Arrival time</th><th>Late by</th><th>Shift</th></tr>'+rows.map(r=>'<tr><td>'+H(r.n)+' <span class="mu">'+H(r.e)+'</span>'+(streak(r.e)>=C().warn?' <span class="b absent">'+streak(r.e)+' late in a row</span>':'')+'</td><td>'+bd(r.s.k)+'</td><td>'+(r.s.time?'<b>'+t12(r.s.time)+'</b>':'—')+'</td><td>'+(r.s.late?r.s.late+' min':'—')+'</td><td class="mu">'+t12(effT(r.e).start)+'</td></tr>').join('')+'</table></div>':'<p class="mu">No employees yet. Add them in the Staff tab.</p>')+'</div>'+fixCard();
+}
+function hrLeaves(){
+ const p=S.leaves.filter(l=>l.status=='pending').sort((a,b)=>a.date<b.date?-1:1),h=S.leaves.filter(l=>l.status!='pending').sort((a,b)=>b.date<a.date?-1:1).slice(0,30),c=C();
+ return '<div class="card"><h3>Pending requests</h3>'+(p.length?'<div class="sc"><table><tr><th>Employee</th><th>Date</th><th>Reason</th><th>This month</th><th></th></tr>'+p.map(l=>{const u=used(l.emp,l.date.slice(0,7));return'<tr><td>'+H(l.name)+'</td><td>'+fmtD(l.date)+'</td><td>'+H(l.reason)+'</td><td>'+u+'/'+c.free+' used '+(u<c.free?'<span class="b leave">Paid</span>':'<span class="b late">Will be unpaid</span>')+'</td><td class="flex"><button class="k s" onclick="decide(\''+l.id+'\',1)">Approve</button><button class="r s" onclick="decide(\''+l.id+'\',0)">Reject</button></td></tr>'}).join('')+'</table></div>':'<p class="mu">Nothing waiting.</p>')+'</div>'+
+ '<div class="card"><h3>Recent decisions</h3><div class="sc"><table><tr><th>Employee</th><th>Date</th><th>Reason</th><th>Result</th></tr>'+h.map(l=>'<tr><td>'+H(l.name)+'</td><td>'+fmtD(l.date)+'</td><td>'+H(l.reason)+'</td><td>'+(l.status=='approved'?'<span class="b leave">Approved'+(l.paid?'':' (unpaid)')+'</span>':'<span class="b absent">Rejected</span>')+'</td></tr>').join('')+'</table></div></div>';
+}
+function decide(id,yes){const l=S.leaves.find(x=>x.id==id);if(l)return go('decide',{id,emp:l.emp,date:l.date,yes:yes?1:0})}
+function hrReport(){
+ const ids=Object.keys(S.emps),m=rep,last=ymd(new Date(+m.slice(0,4),+m.slice(5,7),0)),days=range(m+'-01',last<today()?last:today()),c=C();
+ const rows=days.map(d=>{const p=[0,0,0,0];ids.forEach(e=>{if(d<JN(e))return;const k=dayStatus(e,d).k;if(k=='present')p[0]++;else if(k=='late')p[1]++;else if(k=='leave')p[2]++;else if(k=='absent')p[3]++});return{l:+d.slice(8),p}});
+ const tot=[0,1,2,3].map(i=>rows.reduce((a,r)=>a+r.p[i],0));
+ return '<div class="card"><h3>Monthly report</h3><div class="flex"><div><label>Month</label><input type="month" value="'+rep+'" onchange="rep=this.value||rep;refresh(true)" style="min-width:170px"></div><button onclick="pdf()">Download PDF report</button></div><div class="err">'+H(msg)+'</div>'+
+ '<div class="sc"><table><tr><th>Employee</th><th>Shift</th><th>On time</th><th>Late</th><th>Paid leave</th><th>Unpaid leave</th><th>Absent</th><th>Longest late streak</th></tr>'+ids.map(e=>{const s=stats(e,m),x=maxStreak(e,m);return'<tr><td>'+H(S.emps[e].name)+'</td><td>'+t12(effT(e).start)+'</td><td>'+s.present+'</td><td>'+s.late+'</td><td>'+s.paid+'</td><td>'+s.extra+'</td><td>'+(s.absent?'<b style="color:var(--er)">'+s.absent+'</b>':0)+'</td><td>'+(x>=c.warn?'<b style="color:var(--er)">'+x+'</b>':x)+'</td></tr>'}).join('')+'</table></div>'+
+ '<p class="mu">Absent = a working day with no attendance and no approved leave. Sundays and HR days off are skipped. The PDF has a summary, a day-by-day grid and a full daily log.</p></div>'+
+ '<div class="card"><h3>Company overview</h3>'+donut(tot,CL,LB)+'<h3 style="margin-top:14px">Employees per day</h3>'+stack(rows,CL)+'</div>';
+}
+function hrStaff(){
+ const ids=Object.keys(S.emps);
+ return '<div class="card"><h3>Add or update employee</h3><div class="row"><div><label>Employee ID</label><input id="ei" autocapitalize="none" placeholder="e.g. ali01"></div><div><label>Full name</label><input id="en"></div><div><label>PIN (4+ digits)</label><input id="ep" type="text" inputmode="numeric"></div></div><div class="err">'+(tm?'':H(msg))+'</div><button onclick="addEmp()">Save employee</button><p class="mu">Saving an existing ID again resets that employee\u2019s PIN.</p></div>'+
+ '<div class="card"><h3>Employees ('+ids.length+')</h3><div class="sc"><table><tr><th>ID</th><th>Name</th><th>Shift timing</th><th></th></tr>'+ids.map(e=>{const t=effT(e),o=S.emps[e];return'<tr><td>'+H(e)+'</td><td>'+H(o.name)+'</td><td>'+(t.custom?'<b>'+t12(t.start)+'</b> (late '+t12(t.lateFrom)+')'+(t.note?' <span class="mu">'+H(t.note)+'</span>':''):'<span class="mu">Company default</span>')+'</td><td class="flex"><button class="g s" onclick="tm=tm==\''+e+'\'?\'\':\''+e+'\';render(true)">Timing</button><button class="'+(sure==e?'r':'g')+' s" onclick="rmEmp(\''+e+'\')">'+(sure==e?'Sure? Remove':'Remove')+'</button></td></tr>'+(tm==e?'<tr><td colspan="4"><div class="row"><div><label>Shift starts</label><input type="time" id="ts" value="'+(o.start||'')+'"></div><div><label>Late from (blank = same grace as company)</label><input type="time" id="tl" value="'+(o.lateFrom||'')+'"></div><div><label>Note (optional)</label><input id="tn" value="'+H(o.note||'')+'" placeholder="e.g. university classes"></div></div><div class="err">'+H(msg)+'</div><div class="flex"><button onclick="saveTm(\''+e+'\')">Save timing</button><button class="g" onclick="saveTm(\''+e+'\',1)">Use company default</button></div></td></tr>':'')}).join('')+'</table></div></div>';
+}
+function addEmp(){return go('addEmp',{id:$('#ei').value,name:$('#en').value,pin:$('#ep').value})}
+function rmEmp(e){if(sure!=e){sure=e;return render(true)}sure='';return go('rmEmp',{id:e})}
+function hrSet(){
+ const c=C(),offs=Object.keys(S.off).sort().reverse();
+ return '<div class="card"><h3>Call off a day</h3><p class="mu">Saturday is a working day unless you call it off here. You can call off any date.</p>'+
+ '<div class="row"><div><label>Date</label><input type="date" id="od"></div><div><label>Reason (optional)</label><input id="or" placeholder="e.g. Saturday off"></div></div><div class="flex"><button onclick="callOff()">Call off this day</button><button class="g" onclick="nextSat()">Call off next Saturday</button></div><div class="err">'+H(msg)+'</div>'+
+ (offs.length?'<div class="sc"><table><tr><th>Date</th><th>Reason</th><th></th></tr>'+offs.map(d=>'<tr><td>'+fmtD(d)+'</td><td>'+H(S.off[d].reason)+'</td><td><button class="g s" onclick="restore(\''+d+'\')">Restore working day</button></td></tr>').join('')+'</table></div>':'')+'</div>'+
+ '<div class="card"><h3>Shift rules</h3><div class="row"><div><label>Shift starts</label><input type="time" id="s1" value="'+c.start+'"></div><div><label>Late from</label><input type="time" id="s2" value="'+c.lateFrom+'"></div><div><label>Accepted leaves / month</label><input type="number" id="s3" min="0" value="'+c.free+'"></div><div><label>New shift day starts at</label><input type="time" id="s4" value="'+c.roll+'"></div><div><label>Warn after N lates in a row</label><input type="number" id="s5" min="1" value="'+c.warn+'"></div></div><p class="mu">Marks made after midnight count for the previous day\u2019s shift until the time above. With 3:00 PM, Saturday\u2019s night shift still shows as Saturday at 1 AM on Sunday, and Sunday begins at 3 PM.</p><button onclick="saveSet()">Save rules</button></div><div class="card"><h3>Change HR password</h3><input id="np" type="password" placeholder="New password (6+ characters)"><button onclick="chPass()">Update password</button></div>';
+}
+function callOff(d){return go('callOff',{date:typeof d=='string'?d:$('#od').value,reason:(document.getElementById('or')||{value:''}).value.trim()||(typeof d=='string'?'Saturday off':'')})}
+function nextSat(){const d=L(today());while(d.getDay()!=6)d.setDate(d.getDate()+1);callOff(ymd(d))}
+function restore(d){return go('restore',{date:d})}
+function saveSet(){return go('saveSet',{start:$('#s1').value,lateFrom:$('#s2').value,free:$('#s3').value,roll:$('#s4').value,warn:$('#s5').value})}
+async function chPass(){const j=await go('changePass',{password:$('#np').value});if(!j.error){msg='';alert('HR password changed.')}}
+init();
+</script></body></html>
